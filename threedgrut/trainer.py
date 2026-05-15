@@ -23,6 +23,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.utils.data
+import torchvision
 from addict import Dict
 from omegaconf import DictConfig, OmegaConf
 from torchmetrics import PeakSignalNoiseRatio
@@ -742,6 +743,18 @@ class Trainer3DGRUT:
             # # NOTE: hack to easily compare with 3DGS
             # writer.add_scalar("train_loss_patches/total_loss", loss, global_step)
             # writer.add_scalar("gaussians/count", self.model.num_gaussians, self.global_step)
+
+        train_image_frequency = self.conf.writer.get("train_image_frequency", 0)
+        if train_image_frequency > 0 and global_step > 0 and global_step % train_image_frequency == 0:
+            pred = outputs["pred_rgb"][0].detach().clip(0, 1.0)
+            gt = gpu_batch.rgb_gt[0].detach().clip(0, 1.0)
+            side_by_side = torch.cat([pred, gt], dim=1).permute(2, 0, 1).cpu()
+            train_renders_dir = os.path.join(self.tracking.output_dir, "train_renders")
+            os.makedirs(train_renders_dir, exist_ok=True)
+            torchvision.utils.save_image(
+                side_by_side,
+                os.path.join(train_renders_dir, f"{global_step:07d}.jpg"),
+            )
 
         logger.log_progress(
             task_name="Training",
