@@ -44,11 +44,11 @@ def _load_colmap_exif_exposures(
     from threedgrut.utils.exif import load_exif_exposures
 
     # Read COLMAP extrinsics to get image names
-    try:
-        cameras_extrinsic_file = os.path.join(dataset_path, "sparse/0", "images.bin")
+    cameras_extrinsic_file = os.path.join(dataset_path, "sparse", "0", "images.bin")
+    if os.path.exists(cameras_extrinsic_file):
         cam_extrinsics = read_colmap_extrinsics_binary(cameras_extrinsic_file)
-    except Exception:
-        cameras_extrinsic_file = os.path.join(dataset_path, "sparse/0", "images.txt")
+    else:
+        cameras_extrinsic_file = os.path.join(dataset_path, "sparse", "0", "images.txt")
         cam_extrinsics = read_colmap_extrinsics_text(cameras_extrinsic_file)
 
     # Build image paths

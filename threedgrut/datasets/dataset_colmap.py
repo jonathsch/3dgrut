@@ -121,14 +121,14 @@ class ColmapDataset(Dataset, BoundedMultiViewDataset, DatasetVisualization):
         self._worker_gpu_cache.clear()
 
     def load_intrinsics_and_extrinsics(self):
-        try:
-            cameras_extrinsic_file = os.path.join(self.path, "sparse/0", "images.bin")
-            cameras_intrinsic_file = os.path.join(self.path, "sparse/0", "cameras.bin")
+        cameras_extrinsic_file = os.path.join(self.path, "sparse", "0", "images.bin")
+        cameras_intrinsic_file = os.path.join(self.path, "sparse", "0", "cameras.bin")
+        if os.path.exists(cameras_extrinsic_file) and os.path.exists(cameras_intrinsic_file):
             self.cam_extrinsics = read_colmap_extrinsics_binary(cameras_extrinsic_file)
             self.cam_intrinsics = read_colmap_intrinsics_binary(cameras_intrinsic_file)
-        except:
-            cameras_extrinsic_file = os.path.join(self.path, "sparse/0", "images.txt")
-            cameras_intrinsic_file = os.path.join(self.path, "sparse/0", "cameras.txt")
+        else:
+            cameras_extrinsic_file = os.path.join(self.path, "sparse", "0", "images.txt")
+            cameras_intrinsic_file = os.path.join(self.path, "sparse", "0", "cameras.txt")
             self.cam_extrinsics = read_colmap_extrinsics_text(cameras_extrinsic_file)
             self.cam_intrinsics = read_colmap_intrinsics_text(cameras_intrinsic_file)
 
